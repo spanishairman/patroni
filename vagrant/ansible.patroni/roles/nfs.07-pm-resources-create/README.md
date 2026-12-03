@@ -22,10 +22,10 @@
 > Важен порядок добавления ресурсов в группу! При этом, порядок их создания не имеет значения.
 
 При этом порядок запуска будет следующим:
-1. DRBD Primary :arrow_down:
-2. Filesystem :arrow_down:
-3. NFS Server :arrow_down:
-4. NFS Export :arrow_down:
+1. DRBD Primary :arrow_lower_left:
+2. Filesystem :arrow_lower_left:
+3. NFS Server :arrow_lower_left:
+4. NFS Export :arrow_lower_left:
 5. Virtual IP :arrows_counterclockwise:
 
 При остановке роли - порядок будет обратным.
