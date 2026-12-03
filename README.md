@@ -158,4 +158,21 @@
     - :heavy_check_mark: создание кластера;
     - :heavy_check_mark: авторизация и добавление __QDevice__ в кластер;
   - :white_check_mark: настройка _Stonith_ для предотвращения _Split brain_;
-  - :white_check_mark: создание ресурсов _Pacemaker_.
+  - :white_check_mark: создание ресурсов _Pacemaker_;
+  - :white_check_mark: Тестирование отказоустойчивости.
+
+## Тесты
+# Тест Stonith
+
+На _nfs1_:
+```
+pcs stonith fence nfs2
+```
+  - [x] _Pacemaker_ отправляет команду на KVM-хост для выключения ноды _nfs2_
+
+На _nfs2_:
+```
+pcs stonith fence nfs1
+```
+  - [x] _Pacemaker_ отправляет команду на KVM-хост для выключения ноды _nfs1_
+
