@@ -31,7 +31,7 @@
 При остановке роли - порядок будет обратным.
 
 Следующими шагами выполняются действия:
-  - [x] ноздается _Colocation_ (constraint colocation add) - это заставляет все _NFS_-ресурсы находиться на ноде с _DRBD_ в роли _Promoted_;
+  - [x] создается _Colocation_ (constraint colocation add) - это заставляет все _NFS_-ресурсы находиться на ноде с _DRBD_ в роли _Promoted_;
   - [x] настраивается _Order_ (constraint order) - здесь _DRBD_ должен стать _Primary_ прежде чем _Pacemaker_ запустит _NFS_;
   - [x] настраивается предпочтительный узел (constraint location) - в качестве _Leader_ предпочитается _nfs1_;
   - [x] настраивается _stickiness_ (resource defaults update) - вес ресурса;
