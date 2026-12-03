@@ -161,8 +161,8 @@
   - :white_check_mark: создание ресурсов _Pacemaker_;
   - :white_check_mark: Тестирование отказоустойчивости.
 
-## Тесты
-# Тест Stonith
+#### Тесты
+##### Тест Stonith
 
 На _nfs1_:
 ```
