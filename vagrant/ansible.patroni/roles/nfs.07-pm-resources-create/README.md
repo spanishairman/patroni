@@ -5,10 +5,10 @@
 > Самостоятельный запуск _nfs-kernel-server_ должен быть отключён, так как за запуск и остановку службы отвечает _Pacemaker_. Выполнено в роли _nfs.apt_.
 
 > [!NOTE]
-> Проверка OCF-агентов:
-> `pcs resource describe ocf:heartbeat:Filesystem`
-> `pcs resource describe ocf:heartbeat:nfsserver`
-> `pcs resource describe ocf:heartbeat:exportfs`
+> Проверка OCF-агентов: \
+> `pcs resource describe ocf:heartbeat:Filesystem` \
+> `pcs resource describe ocf:heartbeat:nfsserver` \
+> `pcs resource describe ocf:heartbeat:exportfs` \
 > `pcs resource describe ocf:heartbeat:IPaddr2`
 
 Данная роль выполняет следующие действия:
