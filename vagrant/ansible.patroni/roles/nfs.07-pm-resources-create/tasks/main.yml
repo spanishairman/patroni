@@ -1,0 +1,167 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.07-pm-resources-create
+- name: DRBD Clone
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - drbd_nfs
+      - ocf:linbit:drbd
+      - drbd_resource=nfsdata
+      - op
+      - monitor
+      - interval=29s
+      - role=Promoted
+      - op
+      - monitor
+      - interval=31s
+      - role=Unpromoted
+      - promotable
+      - drbd_nfs-clone
+      - promoted-max=1
+      - promoted-node-max=1
+      - clone-max=2
+      - clone-node-max=1
+      - notify=true
+  notify: PCS Maintenance mode OFF
+
+- name: Filesystem Share
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - nfs_share_fs
+      - ocf:heartbeat:Filesystem
+      - device=/dev/drbd0
+      - directory=/srv/nfs/share
+      - fstype=ext4
+      - op
+      - monitor
+      - interval=20s
+      - timeout=40s
+
+- name: Filesystem State
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - nfs_state_fs
+      - ocf:heartbeat:Filesystem
+      - device=/dev/drbd1
+      - directory=/srv/nfs/nfsinfo
+      - fstype=ext4
+      - op
+      - monitor
+      - interval=20s
+      - timeout=40s
+
+- name: NFS Server
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - nfs_server
+      - ocf:heartbeat:nfsserver
+      - nfs_shared_infodir=/srv/nfs/nfsinfo
+      - nfs_ip=192.168.1.100
+      - nfs_server_scope=192.168.1.100
+      - nfsv4_only=true
+      - op
+      - monitor
+      - interval=10s
+      - timeout=20s
+
+- name: NFS exportfs
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - nfs_export
+      - ocf:heartbeat:exportfs
+      - directory=/srv/nfs/share
+      - clientspec=192.168.1.0/24
+      - options=rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000
+      - fsid=0
+      - op
+      - monitor
+      - interval=30s
+      - timeout=20s
+
+- name: VirtualIP
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - create
+      - nfs_vip
+      - ocf:heartbeat:IPaddr2
+      - ip=192.168.1.100
+      - cidr_netmask=24
+      - op
+      - monitor
+      - interval=10s
+
+- name: NFS Group add
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - group
+      - add
+      - nfs_group
+      - nfs_share_fs
+      - nfs_state_fs
+      - nfs_server
+      - nfs_export
+      - nfs_vip
+
+- name: NFS Colocation add
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - constraint
+      - colocation
+      - add
+      - nfs_group
+      - with
+      - promoted
+      - drbd_nfs-clone
+      - INFINITY
+
+- name: NFS Order settings
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - constraint
+      - order
+      - promote
+      - drbd_nfs-clone
+      - then
+      - start
+      - nfs_group
+
+- name: NFS location settings
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - constraint
+      - location
+      - drbd_nfs-clone
+      - prefers
+      - nfs1=100
+
+- name: NFS stickiness settings
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - resource
+      - defaults
+      - update
+      - resource-stickiness=100
+

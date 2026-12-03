@@ -1,0 +1,6 @@
+- name: DRBD | Install software
+  ansible.builtin.apt:
+    name: drbd-utils,pacemaker,corosync,corosync-qdevice,pcs,resource-agents,fence-agents,nfs-kernel-server,nfs-common
+    state: present
+    update_cache: false
+  notify: "Remove old configs"

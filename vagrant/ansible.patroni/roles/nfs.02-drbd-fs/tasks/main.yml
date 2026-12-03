@@ -1,0 +1,46 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.02-drbd-fs
+- name: DRBD | Create mountpoint
+  ansible.builtin.file:
+    path: /srv/nfs/{{ item }}
+    state: directory
+    mode: '0755'
+  loop:
+    - "share"
+    - "nfsinfo"
+
+- name: DRBD | Create a ext4 filesystem on /dev/drbd{0,1}
+  community.general.filesystem:
+    fstype: ext4
+    dev: /dev/drbd{{ item }}
+  loop:
+    - "0"
+    - '1'
+  when: inventory_hostname == "nfs1"
+
+- name: DRBD | Mount /dev/drbd{0,1} to a new directories
+  ansible.posix.mount:
+    path: /srv/nfs/{{ item.path }}
+    src: /dev/drbd{{ item.source }}
+    fstype: ext4
+    state: ephemeral
+  loop:
+    - { path: "share", source: "0" }
+    - { path: "nfsinfo", source: "1" }
+  when: inventory_hostname == "nfs1"
+  notify: "Owner"
+
+- name: DRBD | Create file
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: "{{ item.state }}"
+    mode: '0755'
+  loop:
+    - { path: "/srv/nfs/share/test.txt", state: "touch" }
+  when: inventory_hostname == "nfs1"
+  notify: "Set Secondary"
+
+- name: Pause for 1 minute to sync nodes
+  ansible.builtin.pause:
+    minutes: 1

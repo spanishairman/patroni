@@ -1,0 +1,12 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.ssh-keys
+- name: Copy a private keys file into .ssh directory
+  ansible.builtin.copy:
+    src: files/id_ed25519_{{ inventory_hostname }}
+    dest: /root/.ssh/id_ed25519
+    owner: root
+    group: root
+    mode: '0600'
+    backup: no
+  listen: "Copy keys"

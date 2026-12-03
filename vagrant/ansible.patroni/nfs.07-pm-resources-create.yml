@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> Pacemaker | Resources create
+  hosts: nfs1
+  become: true
+  roles:
+    - nfs.07-pm-resources-create

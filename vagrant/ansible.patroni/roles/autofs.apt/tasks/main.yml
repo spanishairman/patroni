@@ -1,0 +1,8 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/autofs.apt
+- name: Autofs | Install software
+  ansible.builtin.apt:
+    name: autofs,nfs-common
+    state: present
+    update_cache: false

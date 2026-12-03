@@ -1,0 +1,6 @@
+---
+- name: <<< AUTOFS >>> Apt | Install software
+  hosts: psqlservers
+  become: true
+  roles:
+    - autofs.apt

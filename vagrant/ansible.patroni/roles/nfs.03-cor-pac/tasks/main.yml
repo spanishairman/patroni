@@ -1,0 +1,13 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.03-cor-pac
+- name: Auth hosts
+  ansible.builtin.command:
+    cmd: pcs host auth "{{ nfs1 }}" "{{ nfs2 }}" -u hacluster -p {{ hacluster_pt_pass }}
+  when: inventory_hostname == nfs1
+
+- name: Pacemaker cluster create
+  ansible.builtin.command:
+    cmd: pcs cluster setup nfs-ha "{{ nfs1 }}" addr="{{ nfs1_addr }}" addr="{{ nfs1_addr_drbd }}" "{{ nfs2 }}" addr="{{ nfs2_addr }}" addr="{{ nfs2_addr_drbd }}"
+  when: inventory_hostname == nfs1
+  notify: "Pcs cluster up"

@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> Corosync and Pacemaker | Create cluster
+  hosts: nfsservers
+  become: true
+  roles:
+    - nfs.03-cor-pac

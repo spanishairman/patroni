@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> DRBD | Create RAID1 over TCP
+  hosts: nfsservers
+  become: true
+  roles:
+    - nfs.02-drbd-fs

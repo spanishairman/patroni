@@ -1,0 +1,29 @@
+[nfsservers]
+nfs1 ansible_host=192.168.121.11 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/nfs1/libvirt/private_key
+nfs2 ansible_host=192.168.121.12 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/nfs2/libvirt/private_key
+
+[qdeviceservers]
+qdevice ansible_host=192.168.121.13 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/qdevice/libvirt/private_key
+
+[psqlservers]
+psql1 ansible_host=192.168.121.14 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/psql1/libvirt/private_key
+psql2 ansible_host=192.168.121.15 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/psql2/libvirt/private_key
+
+[etcdservers]
+etcd1 ansible_host=192.168.121.16 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/etcd1/libvirt/private_key
+etcd1 ansible_host=192.168.121.17 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/etcd2/libvirt/private_key
+etcd1 ansible_host=192.168.121.18 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/etcd3/libvirt/private_key
+ 
+[haproxyservers]
+haproxy1 ansible_host=192.168.121.19 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/haproxy1/libvirt/private_key
+haproxy2 ansible_host=192.168.121.20 ansible_port=22 ansible_private_key_file=/home/max/vagrant/.vagrant/machines/haproxy2/libvirt/private_key
+
+[clusterservers:children]
+nfsservers
+qdeviceservers
+
+[allservers:children]
+nfsservers
+psqlservers
+haproxyservers
+qdeviceservers

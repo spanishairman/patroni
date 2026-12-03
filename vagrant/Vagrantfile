@@ -1,0 +1,475 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# All Vagrant configuration is done below. The "2" in Vagrant.configure
+# configures the configuration version (we support older styles for
+# backwards compatibility). Please don't change it unless you know what
+# you're doing.
+Vagrant.configure("2") do |config|
+  config.vm.define "nfs1" do |nfs1|
+  nfs1.vm.box = "/home/max/vagrant/images/debian12"
+  nfs1.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.1',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false,
+       :libvirt__pci_bus => "0x00",
+       :libvirt__pci_slot => "0x06"
+  nfs1.vm.provider "libvirt" do |lvirt|
+      lvirt.memballoon_enabled = false
+      lvirt.memory = "1024"
+      lvirt.cpus = "1"
+      lvirt.title = "nfs1"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. NFS-Server 1"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:80"
+      lvirt.management_network_pci_bus = "0x00"
+      lvirt.management_network_pci_slot = "0x05"
+      lvirt.storage :file,
+         :path => "vagrant_nfs1-vdb.qcow2",
+         :size => '6G',
+         :bus => 'scsi',
+         :allow_existing => false
+  end
+  nfs1.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname nfs1
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.121.11 nfs1-drbd.local nfs1-drbd' >> /etc/hosts
+      echo '192.168.121.12 nfs2-drbd.local nfs2-drbd' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "nfs2" do |nfs2|
+  nfs2.vm.box = "/home/max/vagrant/images/debian12"
+  nfs2.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.2',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false,
+       :libvirt__pci_bus => "0x00",
+       :libvirt__pci_slot => "0x06"
+  nfs2.vm.provider "libvirt" do |lvirt|
+      lvirt.memballoon_enabled = false
+      lvirt.memory = "1024"
+      lvirt.cpus = "1"
+      lvirt.title = "nfs2"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. NFS-Server 2"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:81"
+      lvirt.management_network_pci_bus = "0x00"
+      lvirt.management_network_pci_slot = "0x05"
+      lvirt.storage :file,
+         :path => "vagrant_nfs2-vdb.qcow2",
+         :size => '6G',
+         :bus => 'scsi',
+         :allow_existing => false
+  end
+  nfs2.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname nfs2
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.121.11 nfs1-drbd.local nfs1-drbd' >> /etc/hosts
+      echo '192.168.121.12 nfs2-drbd.local nfs2-drbd' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "qdevice" do |qdevice|
+  qdevice.vm.box = "/home/max/vagrant/images/debian12"
+  qdevice.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.3',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  qdevice.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "qdevice"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. QDevice"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:82"
+  end
+  qdevice.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname qdevice
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "psql1" do |psql1|
+  psql1.vm.box = "/home/max/vagrant/images/debian12"
+  psql1.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.4',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  psql1.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "psql1"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. PostgreSQL-Server 1"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:83"
+  end
+  psql1.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname psql1
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "psql2" do |psql2|
+  psql2.vm.box = "/home/max/vagrant/images/debian12"
+  psql2.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.5',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  psql2.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "psql2"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. PostgreSQL-Server 2"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:84"
+  end
+  psql2.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname psql2 
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "etcd1" do |etcd1|
+  etcd1.vm.box = "/home/max/vagrant/images/debian12"
+  etcd1.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.6',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  etcd1.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "etcd1"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. ETCD-Server 1"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:85"
+  end
+  etcd1.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"  
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname etcd1
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "etcd2" do |etcd2|
+  etcd2.vm.box = "/home/max/vagrant/images/debian12"
+  etcd2.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.7',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  etcd2.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "etcd2"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. ETCD-Server 2"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:86"
+  end
+  etcd2.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname etcd2
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "etcd3" do |etcd3|
+  etcd3.vm.box = "/home/max/vagrant/images/debian12"
+  etcd3.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.8',    
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  etcd3.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "etcd3" 
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. ETCD-Server 3"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:87"
+  end
+  etcd3.vm.provision "shell", inline: <<-SHELL
+      brd='*******'  
+      echo "$brd"  
+      echo 'HELLO!'
+      echo "$brd"  
+      hostnamectl set-hostname etcd3
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.7 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.8 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "haproxy1" do |haproxy1|
+  haproxy1.vm.box = "/home/max/vagrant/images/debian12"
+  haproxy1.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.9',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  haproxy1.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "haproxy1"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. HaProxy 1"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24"
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:88"
+  end
+  haproxy1.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"
+      echo 'HELLO!'
+      echo "$brd"
+      hostnamectl set-hostname haproxy1
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+  config.vm.define "haproxy2" do |haproxy2|
+  haproxy2.vm.box = "/home/max/vagrant/images/debian12"
+  haproxy2.vm.network :private_network,
+       :type => 'ip',
+       :libvirt__forward_mode => 'veryisolated',
+       :libvirt__dhcp_enabled => false,
+       :ip => '192.168.1.10',
+       :libvirt__netmask => '255.255.255.0',
+       :libvirt__network_name => 'vagrant-libvirt-inet1',
+       :libvirt__always_destroy => false
+  haproxy2.vm.provider "libvirt" do |lvirt|
+      lvirt.memory = "1024"
+      lvirt.cpus = "2"
+      lvirt.title = "haproxy2"
+      lvirt.description = "Виртуальная машина на базе дистрибутива Debian Linux 12. HaProxy 2"
+      lvirt.management_network_name = "vagrant-libvirt-mgmt"
+      lvirt.management_network_address = "192.168.121.0/24" 
+      lvirt.management_network_keep = "true"
+      lvirt.management_network_mac = "52:54:00:27:28:89"
+  end
+  haproxy2.vm.provision "shell", inline: <<-SHELL
+      brd='*******'
+      echo "$brd"  
+      echo 'HELLO!'
+      echo "$brd"  
+      hostnamectl set-hostname haproxy2
+      echo '192.168.1.1 nfs1.local nfs1' >> /etc/hosts
+      echo '192.168.1.2 nfs2.local nfs2' >> /etc/hosts
+      echo '192.168.1.3 qdevice.local qdevice' >> /etc/hosts
+      echo '192.168.1.4 psql1.local psql1' >> /etc/hosts
+      echo '192.168.1.5 psql2.local psql2' >> /etc/hosts
+      echo '192.168.1.6 etcd1.local etcd1' >> /etc/hosts
+      echo '192.168.1.7 etcd2.local etcd2' >> /etc/hosts
+      echo '192.168.1.8 etcd3.local etcd3' >> /etc/hosts
+      echo '192.168.1.9 haproxy1.local haproxy1' >> /etc/hosts
+      echo '192.168.1.10 haproxy2.local haproxy2' >> /etc/hosts
+      echo '192.168.1.101 haproxy.local haproxy' >> /etc/hosts
+      echo '192.168.1.11 desktop.local desktop' >> /etc/hosts
+      lvextend -r -L +2G /dev/mapper/debian12--vg-var  
+      lvextend -r -L +2G /dev/mapper/debian12--vg-root
+      sed -i 's/ftp.ru.debian.org/ftp.psn.ru/' /etc/apt/sources.list
+      apt update
+      SHELL
+  end
+end

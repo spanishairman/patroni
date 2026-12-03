@@ -1,0 +1,22 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.06-pm-stonith
+- name: Create stonith parameters in Pacemaker
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - stonith
+      - create
+      - fence-{{ inventory_hostname }}
+      - fence_virsh
+      - ip={{ hyper_ip }}
+      - login=ha-fence
+      - identity_file=/root/.ssh/id_ed25519
+      - plug=vagrant_{{ inventory_hostname }}
+      - ssh=true
+      - use_sudo=true
+      - pcmk_host_list={{ inventory_hostname }}
+      - op
+      - monitor
+      - interval=60s
+  notify: "Set location"

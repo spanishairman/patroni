@@ -1,0 +1,38 @@
+resource nfsdata {
+
+protocol C;
+
+volume 0 {
+device           /dev/drbd0; 
+disk             /dev/nfs/share; 
+meta-disk        internal;
+}
+
+volume 1 {
+device           /dev/drbd1;
+disk             /dev/nfs/state;
+meta-disk        internal; 
+}
+
+disk {
+fencing resource-only;
+}
+
+net {
+    cram-hmac-alg sha256;
+    shared-secret "secret";
+}
+
+handlers {
+    fence-peer "/usr/lib/drbd/crm-fence-peer.sh";
+    unfence-peer "/usr/lib/drbd/crm-unfence-peer.sh";
+}
+
+on {{ host1 }} { 
+    address {{ address1 }}:7789;
+}
+
+on {{ host2 }} {
+    address {{ address2 }}:7789;
+   }
+}

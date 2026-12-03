@@ -1,0 +1,12 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.01-lvm
+- name: Creating physical volume on /dev/sda
+  community.general.lvm_pv:
+    device: /dev/sda
+
+- name: Create a volume group on top of /dev/sda
+  community.general.lvg:
+    vg: nfs
+    pvs: /dev/sda
+  notify: LVCreate

@@ -1,0 +1,20 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.03-cor-pac
+- name: Cluster UP
+  ansible.builtin.shell: |
+    pcs cluster start --all
+    pcs cluster enable --all
+  args:
+    executable: /bin/bash
+  when: inventory_hostname == "nfs1"
+  listen: "Pcs cluster up"
+
+- name: Start pacemaker and corosync services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+  loop:
+    - "pacemaker"
+    - "corosync"
+  listen: "Pcs cluster up"

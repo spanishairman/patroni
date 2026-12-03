@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> Fence Virsh | Copy keys
+  hosts: nfsservers
+  become: true
+  roles:
+    - nfs.ssh-keys

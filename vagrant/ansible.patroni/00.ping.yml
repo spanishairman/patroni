@@ -1,0 +1,7 @@
+---
+- name: <<< PLAYBOOK 00 >>> PING | Group of servers "allservers".
+  hosts: allservers
+  become: false
+  tasks:
+  - name: PING
+    ansible.builtin.ping:

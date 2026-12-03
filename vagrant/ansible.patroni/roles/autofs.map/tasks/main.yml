@@ -1,0 +1,15 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/autofs.map
+- name: Create resources map
+  ansible.builtin.lineinfile:
+    path: "{{ item.path }}"
+    line: "{{ item.line }}"
+    create: true
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - { path: "/etc/auto.master.d/nfs.autofs", line: "/mnt/nfs /etc/auto.nfs --timeout=60 --ghost"  }
+    - { path: "/etc/auto.nfs", line: "data -fstype=nfs,rw,soft,intr 192.168.1.100:/srv/nfs/share"  }
+  notify: "Autofs start"

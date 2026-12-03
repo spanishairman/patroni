@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> LVM | Create VG and LVs
+  hosts: nfsservers
+  become: true
+  roles:
+    - nfs.01-lvm

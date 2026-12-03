@@ -1,0 +1,16 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/autofs.map
+- name: Create a directory /mnt/nfs if it does not exist
+  ansible.builtin.file:
+    path: /mnt/nfs
+    state: directory
+    mode: '0755'
+  listen: "Autofs start"
+
+- name: Restart service autofs
+  ansible.builtin.service:
+    name: autofs
+    state: restarted
+    enabled: true
+  listen: "Autofs start"

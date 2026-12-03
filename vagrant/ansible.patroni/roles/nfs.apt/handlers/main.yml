@@ -1,0 +1,54 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.apt
+- name: Stop pacemaker and corosync services
+  ansible.builtin.service:
+    name: "{{ item.name }}"
+    enabled: "{{ item.enabled }}"
+    state: stopped
+  loop:
+    - { name: "pacemaker", enabled: true }
+    - { name: "corosync", enabled: true }
+    - { name: "pcsd", enabled: true }
+    - { name: "nfs-kernel-server", enabled: false }
+  when: inventory_hostname in ['nfs1', 'nfs2']
+  listen: "Remove old configs"
+
+- name: Stop corosync services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+  loop:
+    - "corosync"
+    - "pcsd"
+  when: inventory_hostname == qdevice
+  listen: "Remove old configs"
+
+- name: Remove configs
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: "{{ item.state }}"
+  loop:
+    - { path: "/etc/corosync/corosync.conf", state: "absent" }
+    - { path: "/var/lib/pcsd/known-hosts", state: "absent" }
+    - { path: "/var/lib/pcsd/tokens", state: "absent" }
+    - { path: "/var/lib/pcsd/pcs_settings.conf", state: "absent" }
+    - { path: "/var/lib/pacemaker/cib/*", state: "absent" }
+  listen: "Remove old configs"
+
+- name: Start pcsd service
+  ansible.builtin.service:
+    name: pcsd
+    state: started
+  listen: "Remove old configs"
+
+- name: Destroy old cluster
+  ansible.builtin.command:
+    cmd: pcs cluster destroy --force
+  listen: "Remove old configs"
+
+- name: hacluster passwd
+  ansible.builtin.user:
+    name: hacluster
+    password: "{{ hacluster_pass }}"
+  listen: "Remove old configs"

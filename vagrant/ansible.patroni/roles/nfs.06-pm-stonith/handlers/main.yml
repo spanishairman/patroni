@@ -1,0 +1,37 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.06-pm-stonith
+- name: Restrict of run fencing
+  ansible.builtin.command:
+    argv:
+      - pcs
+      - constraint
+      - location
+      - fence-{{ inventory_hostname }}
+      - avoids
+      - "{{ inventory_hostname }}"
+  listen: "Set location"
+
+- name: Set Property stonith-enabled
+  ansible.builtin.command:
+    cmd: pcs property set stonith-enabled=true
+  when: inventory_hostname == nfs1
+  listen: "Set location"
+
+- name: Set Property no-quorum-policy
+  ansible.builtin.command:
+    cmd: pcs property set no-quorum-policy=stop
+  when: inventory_hostname == nfs1
+  listen: "Set location"
+
+- name: Set Property startup-fencing
+  ansible.builtin.command:
+    cmd: pcs property set startup-fencing=true
+  when: inventory_hostname == nfs1
+  listen: "Set location"
+
+- name: Set Property stonith-timeout
+  ansible.builtin.command:
+    cmd: pcs property set stonith-timeout=120s
+  when: inventory_hostname == nfs1
+  listen: "Set location"

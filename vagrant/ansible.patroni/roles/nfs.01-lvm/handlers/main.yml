@@ -1,0 +1,16 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.01-lvm
+- name: Share
+  community.general.lvol:
+    vg: nfs
+    lv: share
+    size: 1024
+  listen: "LVCreate"
+
+- name: State
+  community.general.lvol:
+    vg: nfs
+    lv: state
+    size: 1024
+  listen: "LVCreate"

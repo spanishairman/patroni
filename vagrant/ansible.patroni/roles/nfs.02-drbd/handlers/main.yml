@@ -1,0 +1,18 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/nfs.02-drbd
+- name: Create metadata
+  ansible.builtin.shell: |
+    drbdadm create-md nfsdata
+    drbdadm up nfsdata
+  args:
+    executable: /bin/bash
+  listen: "DRBD config"
+
+- name: First sync
+  ansible.builtin.shell: |
+    drbdadm primary --force nfsdata
+  args:
+    executable: /bin/bash
+  listen: "DRBD config"
+  when: inventory_hostname == "nfs1"

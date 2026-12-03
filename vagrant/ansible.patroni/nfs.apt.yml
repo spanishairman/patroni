@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> Apt | Install software
+  hosts: clusterservers
+  become: true
+  roles:
+    - nfs.apt

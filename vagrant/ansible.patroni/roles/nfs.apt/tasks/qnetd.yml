@@ -1,0 +1,6 @@
+- name: QNetd | Install software
+  ansible.builtin.apt:
+    name: pcs,corosync-qnetd
+    state: present
+    update_cache: false
+  notify: "Remove old configs"

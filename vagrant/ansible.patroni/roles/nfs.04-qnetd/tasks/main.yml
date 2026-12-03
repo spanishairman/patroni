@@ -1,0 +1,10 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.04-qnetd
+- name: Auth hosts
+  ansible.builtin.command:
+    cmd: pcs host auth "{{ qdevice }}" -u hacluster -p {{ hacluster_pt_pass }}
+
+- name: Quorum create
+  ansible.builtin.command:
+    cmd: pcs quorum device add model net host="{{ qdevice }}" algorithm=ffsplit

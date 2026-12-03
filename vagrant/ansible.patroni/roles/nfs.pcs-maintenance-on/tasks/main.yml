@@ -1,0 +1,6 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/nfs.pcs-maintenance-on
+- name: PCS Maintenance mode ON
+  ansible.builtin.command:
+    cmd: pcs property set maintenance-mode=true

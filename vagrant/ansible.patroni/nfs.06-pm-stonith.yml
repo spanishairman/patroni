@@ -1,0 +1,6 @@
+---
+- name: <<< NFS >>> Pacemaker | Create stonith
+  hosts: nfsservers
+  become: true
+  roles:
+    - nfs.06-pm-stonith
