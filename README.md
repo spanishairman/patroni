@@ -176,3 +176,62 @@ pcs stonith fence nfs1
 ```
   - [x] _Pacemaker_ отправляет команду на KVM-хост для выключения ноды _nfs1_
 
+##### Тест нормальной работы
+
+На _nfs1_ - `pcs status`:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+nfs1:~# pcs status 
+Cluster name: nfs-ha
+Status of pacemakerd: 'Pacemaker is running' (last updated 2026-12-04 23:10:28 +03:00)
+Cluster Summary:
+  * Stack: corosync
+  * Current DC: nfs2 (version 2.1.5-a3f44794f94) - partition with quorum
+  * Last updated: Fri Dec  4 23:10:29 2026
+  * Last change:  Fri Dec  4 23:01:48 2026 by root via cibadmin on nfs1
+  * 2 nodes configured
+  * 9 resource instances configured
+
+Node List:
+  * Online: [ nfs1 nfs2 ]
+
+Full List of Resources:
+  * fence-nfs1  (stonith:fence_virsh):   Started nfs1
+  * fence-nfs2  (stonith:fence_virsh):   Started nfs1
+  * Clone Set: drbd_nfs-clone [drbd_nfs] (promotable):
+    * Promoted: [ nfs1 ]
+    * Unpromoted: [ nfs2 ]
+  * Resource Group: nfs_group:
+    * nfs_share_fs      (ocf:heartbeat:Filesystem):      Started nfs1
+    * nfs_state_fs      (ocf:heartbeat:Filesystem):      Started nfs1
+    * nfs_server        (ocf:heartbeat:nfsserver):       Started nfs1
+    * nfs_export        (ocf:heartbeat:exportfs):        Started nfs1
+    * nfs_vip   (ocf:heartbeat:IPaddr2):         Started nfs1
+
+Failed Resource Actions:
+  * fence-nfs1 60s-interval monitor on nfs1 returned 'not running' ('fence-nfs1' not active) at Fri Dec  4 23:01:24 2026
+
+Daemon Status:
+  corosync: active/enabled
+  pacemaker: active/enabled
+  pcsd: active/enabled
+
+```
+</details>
+
+На _nfs1_ - `drbdadm status`:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+nfs1:~# drbdadm status
+nfsdata role:Primary
+  volume:0 disk:UpToDate
+  volume:1 disk:UpToDate
+  peer role:Secondary
+    volume:0 replication:Established peer-disk:UpToDate
+    volume:1 replication:Established peer-disk:UpToDate
+```
+</details>
