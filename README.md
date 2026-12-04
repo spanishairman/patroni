@@ -176,7 +176,7 @@ pcs stonith fence nfs1
 ```
   - [x] _Pacemaker_ отправляет команду на KVM-хост для выключения ноды _nfs1_
 
-##### Тест нормальной работы
+##### Тест. Нормальная работа
 
 На _nfs1_ - `pcs status`:
 <details>
@@ -235,3 +235,218 @@ nfsdata role:Primary
     volume:1 replication:Established peer-disk:UpToDate
 ```
 </details>
+
+##### Тест. Graceful Failover
+На _nfs1_ - `pcs node standby nfs1`:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+nfs1:~# pcs node standby nfs1
+nfs1:~# pcs status 
+Cluster name: nfs-ha
+Status of pacemakerd: 'Pacemaker is running' (last updated 2026-12-04 23:19:14 +03:00)
+Cluster Summary:
+  * Stack: corosync
+  * Current DC: nfs2 (version 2.1.5-a3f44794f94) - partition with quorum
+  * Last updated: Fri Dec  4 23:19:15 2026
+  * Last change:  Fri Dec  4 23:19:09 2026 by root via cibadmin on nfs2
+  * 2 nodes configured
+  * 9 resource instances configured
+
+Node List:
+  * Node nfs1: standby
+  * Online: [ nfs2 ]
+
+Full List of Resources:
+  * fence-nfs1  (stonith:fence_virsh):   Started nfs2
+  * fence-nfs2  (stonith:fence_virsh):   Stopped
+  * Clone Set: drbd_nfs-clone [drbd_nfs] (promotable):
+    * Promoted: [ nfs2 ]
+    * Stopped: [ nfs1 ]
+  * Resource Group: nfs_group:
+    * nfs_share_fs      (ocf:heartbeat:Filesystem):      Started nfs2
+    * nfs_state_fs      (ocf:heartbeat:Filesystem):      Started nfs2
+    * nfs_server        (ocf:heartbeat:nfsserver):       Started nfs2
+    * nfs_export        (ocf:heartbeat:exportfs):        Started nfs2
+    * nfs_vip   (ocf:heartbeat:IPaddr2):         Started nfs2
+
+Failed Resource Actions:
+  * fence-nfs1 60s-interval monitor on nfs1 returned 'not running' ('fence-nfs1' not active) at Fri Dec  4 23:01:24 2026
+
+Daemon Status:
+  corosync: active/enabled
+  pacemaker: active/enabled
+  pcsd: active/enabled
+```
+</details>
+
+##### Тест. Восстановление _nfs1_
+На _nfs1_ - `pcs node unstandby nfs1`:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+root@nfs1:~# pcs node unstandby nfs1
+root@nfs1:~# pcs status 
+Cluster name: nfs-ha
+Status of pacemakerd: 'Pacemaker is running' (last updated 2026-12-04 23:22:54 +03:00)
+Cluster Summary:
+  * Stack: corosync
+  * Current DC: nfs2 (version 2.1.5-a3f44794f94) - partition with quorum
+  * Last updated: Fri Dec  4 23:22:54 2026
+  * Last change:  Fri Dec  4 23:22:47 2026 by root via cibadmin on nfs2
+  * 2 nodes configured
+  * 9 resource instances configured
+
+Node List:
+  * Online: [ nfs1 nfs2 ]
+
+Full List of Resources:
+  * fence-nfs1  (stonith:fence_virsh):   Started nfs2
+  * fence-nfs2  (stonith:fence_virsh):   Started nfs1
+  * Clone Set: drbd_nfs-clone [drbd_nfs] (promotable):
+    * Promoted: [ nfs2 ]
+    * Unpromoted: [ nfs1 ]
+  * Resource Group: nfs_group:
+    * nfs_share_fs      (ocf:heartbeat:Filesystem):      Started nfs2
+    * nfs_state_fs      (ocf:heartbeat:Filesystem):      Started nfs2
+    * nfs_server        (ocf:heartbeat:nfsserver):       Started nfs2
+    * nfs_export        (ocf:heartbeat:exportfs):        Started nfs2
+    * nfs_vip   (ocf:heartbeat:IPaddr2):         Started nfs2
+
+Failed Resource Actions:
+  * fence-nfs1 60s-interval monitor on nfs1 returned 'not running' ('fence-nfs1' not active) at Fri Dec  4 23:01:24 2026
+
+Daemon Status:
+  corosync: active/enabled
+  pacemaker: active/enabled
+  pcsd: active/enabled
+
+```
+</details>
+
+##### Тест. Аварийное выключение _nfs2_
+На хосте виртуализации - `virsh -c qemu:///system destroy vagrant_nfs2`:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+thinkbook14g6irl:~/vagrant/ansible.patroni$ virsh -c qemu:///system destroy vagrant_nfs2
+Domain 'vagrant_nfs2' destroyed
+
+nfs1:~# pcs status --full
+Cluster name: nfs-ha
+Status of pacemakerd: 'Pacemaker is running' (last updated 2026-12-04 23:28:10 +03:00)
+Cluster Summary:
+  * Stack: corosync
+  * Current DC: nfs1 (1) (version 2.1.5-a3f44794f94) - partition with quorum
+  * Last updated: Fri Dec  4 23:28:11 2026
+  * Last change:  Fri Dec  4 23:22:47 2026 by root via cibadmin on nfs2
+  * 2 nodes configured
+  * 9 resource instances configured
+
+Node List:
+  * Node nfs1 (1): online, feature set 3.16.1
+  * Node nfs2 (2): UNCLEAN (offline)
+
+Full List of Resources:
+  * fence-nfs1  (stonith:fence_virsh):   Started nfs2 (UNCLEAN)
+  * fence-nfs2  (stonith:fence_virsh):   Started nfs1
+  * Clone Set: drbd_nfs-clone [drbd_nfs] (promotable):
+    * drbd_nfs  (ocf:linbit:drbd):       Unpromoted nfs1
+    * drbd_nfs  (ocf:linbit:drbd):       Promoted nfs2 (UNCLEAN)
+  * Resource Group: nfs_group:
+    * nfs_share_fs      (ocf:heartbeat:Filesystem):      Started nfs2 (UNCLEAN)
+    * nfs_state_fs      (ocf:heartbeat:Filesystem):      Started nfs2 (UNCLEAN)
+    * nfs_server        (ocf:heartbeat:nfsserver):       Started nfs2 (UNCLEAN)
+    * nfs_export        (ocf:heartbeat:exportfs):        Started nfs2 (UNCLEAN)
+    * nfs_vip   (ocf:heartbeat:IPaddr2):         Started nfs2 (UNCLEAN)
+
+Node Attributes:
+  * Node: nfs1 (1):
+    * master-drbd_nfs                   : 10000     
+
+Migration Summary:
+  * Node: nfs1 (1):
+    * fence-nfs1: migration-threshold=1000000 fail-count=1 last-failure='Fri Dec  4 23:01:24 2026'
+
+Failed Resource Actions:
+  * fence-nfs1_monitor_60000 on nfs1 'not running' (7): call=11, status='complete', exitreason=''fence-nfs1' not active', last-rc-change='Fri Dec  4 23:01:24 2026', queued=0ms, exec=0ms
+
+Tickets:
+
+PCSD Status:
+  nfs1: Online
+  nfs2: Online
+
+Daemon Status:
+  corosync: active/enabled
+  pacemaker: active/enabled
+  pcsd: active/enabled
+
+```
+</details>
+
+Через некоторое время:
+<details>
+<summary>Клик, чтобы показать код :arrow_down_small:</summary>
+
+```
+nfs1:~# pcs status --full
+Cluster name: nfs-ha
+Status of pacemakerd: 'Pacemaker is running' (last updated 2026-12-04 23:29:56 +03:00)
+Cluster Summary:
+  * Stack: corosync
+  * Current DC: nfs1 (1) (version 2.1.5-a3f44794f94) - partition with quorum
+  * Last updated: Fri Dec  4 23:29:56 2026
+  * Last change:  Fri Dec  4 23:28:43 2026 by root via cibadmin on nfs1
+  * 2 nodes configured
+  * 9 resource instances configured
+
+Node List:
+  * Node nfs1 (1): online, feature set 3.16.1
+  * Node nfs2 (2): online, feature set 3.16.1
+
+Full List of Resources:
+  * fence-nfs1  (stonith:fence_virsh):   Started nfs1
+  * fence-nfs2  (stonith:fence_virsh):   Started nfs1
+  * Clone Set: drbd_nfs-clone [drbd_nfs] (promotable):
+    * drbd_nfs  (ocf:linbit:drbd):       Promoted nfs1
+    * drbd_nfs  (ocf:linbit:drbd):       Unpromoted nfs2
+  * Resource Group: nfs_group:
+    * nfs_share_fs      (ocf:heartbeat:Filesystem):      Started nfs1
+    * nfs_state_fs      (ocf:heartbeat:Filesystem):      Started nfs1
+    * nfs_server        (ocf:heartbeat:nfsserver):       Started nfs1
+    * nfs_export        (ocf:heartbeat:exportfs):        Started nfs1
+    * nfs_vip   (ocf:heartbeat:IPaddr2):         Started nfs1
+
+Node Attributes:
+  * Node: nfs1 (1):
+    * master-drbd_nfs                   : 10000     
+  * Node: nfs2 (2):
+    * master-drbd_nfs                   : 10000     
+
+Migration Summary:
+  * Node: nfs1 (1):
+    * fence-nfs1: migration-threshold=1000000 fail-count=1 last-failure='Fri Dec  4 23:01:24 2026'
+
+Failed Resource Actions:
+  * fence-nfs1_monitor_60000 on nfs1 'not running' (7): call=11, status='complete', exitreason=''fence-nfs1' not active', last-rc-change='Fri Dec  4 23:01:24 2026', queued=0ms, exec=0ms
+
+Fencing History:
+  * reboot of nfs2 successful: delegate=nfs1, client=pacemaker-controld.8195, origin=nfs1, completed='2026-12-04 23:28:15 +03:00'
+
+Tickets:
+
+PCSD Status:
+  nfs1: Online
+  nfs2: Online
+
+Daemon Status:
+  corosync: active/enabled
+  pacemaker: active/enabled
+  pcsd: active/enabled
+```
+</details>
+
