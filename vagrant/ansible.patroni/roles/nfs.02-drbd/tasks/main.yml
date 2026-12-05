@@ -2,11 +2,6 @@
 ---
 # tasks file for roles/nfs.02-drbd
 - name: DRBD | Create nfsdata.res. Copy Template
-  vars:
-    host1: 'nfs1'
-    host2: 'nfs2'
-    address1: '192.168.1.1'
-    address2: '192.168.1.2'
   ansible.builtin.template:
     src: nfs.j2
     dest: /etc/drbd.d/nfsdata.res

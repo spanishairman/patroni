@@ -20,7 +20,7 @@ fencing resource-only;
 
 net {
     cram-hmac-alg sha256;
-    shared-secret "secret";
+    shared-secret "{{ hacluster_pt_pass }}";
 }
 
 handlers {
@@ -28,11 +28,11 @@ handlers {
     unfence-peer "/usr/lib/drbd/crm-unfence-peer.sh";
 }
 
-on {{ host1 }} { 
-    address {{ address1 }}:7789;
+on {{ nfs1 }} { 
+    address {{ nfs1_addr_drbd }}:7789;
 }
 
-on {{ host2 }} {
-    address {{ address2 }}:7789;
+on {{ nfs2 }} {
+    address {{ nfs2_addr_drbd }}:7789;
    }
 }
